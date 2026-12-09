@@ -16,6 +16,16 @@ import { ROUTES } from "@/config/site";
 // undefined -> null, para que al editar un campo vacío se borre de verdad en la base
 const nullify = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, v === undefined ? null : v]));
 
+export async function saveProProfile(prev, formData) {
+  try {
+    return await saveProProfileInner(prev, formData);
+  } catch (e) {
+    if (e?.digest?.startsWith("NEXT_REDIRECT")) throw e; // deja pasar las redirecciones
+    console.error("saveProProfile:", e);
+    return fail("DEBUG: " + (e?.message ?? String(e)));
+  }
+}
+
 async function requireUser() {
   const { userId } = await auth();
   if (!userId) redirect(ROUTES.home + "iniciar-sesion");
@@ -52,7 +62,7 @@ export async function saveContactDetails(_prev, formData) {
 // ---------------------------------------------------------------------
 // Perfil profesional
 // ---------------------------------------------------------------------
-export async function saveProProfile(_prev, formData) {
+async function saveProProfileInner(_prev, formData) {
   const userId = await requireUser();
   await ensureProfile(userId);
   const parsed = proProfileSchema.safeParse(formToObject(formData, ["category_ids", "zone_ids"]));
