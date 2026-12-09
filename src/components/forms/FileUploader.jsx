@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { FileText, Loader2, X } from "lucide-react";
+import { compressImage } from "@/lib/compress-image";
 
 // Sube un PDF (o imagen, para credenciales) a un bucket privado y guarda la ruta en un campo oculto.
 export default function FileUploader({ name, kind, accept = "application/pdf", label, initialPath = "" }) {
